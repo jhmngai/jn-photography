@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photography Portfolio</title>
+
+<!-- 
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  STYLES                                                         ║
+  ║  All CSS lives in this single <style> block. It's organized     ║
+  ║  into sections: base, header, hero, grids, about, footer,       ║
+  ║  lightbox, animations, and responsive breakpoints.              ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<style>
+
+  /* ══════════════════════════════════════════
+     FONTS
+     Loads two Google Fonts used throughout:
+     - Cormorant Garamond (serif): headings, titles, logo
+     - Manrope (sans-serif): body text, nav, captions
+     ══════════════════════════════════════════ */
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Manrope:wght@300;400;500&display=swap');
+
+  /* ══════════════════════════════════════════
+     CSS RESET & VARIABLES
+     Removes default browser margins/padding.
+     CSS variables (custom properties) defined here are used
+     everywhere — change a color once and it updates site-wide.
+     ══════════════════════════════════════════ */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f7f6f3;              /* Page background — warm off-white */
+    --text: #1a1a1a;            /* Primary text — near-black */
+    --text-muted: #8a8a8a;      /* Secondary text — gray */
+    --border: #e0ddd8;          /* Divider lines — subtle warm gray */
+    --serif: 'Cormorant Garamond', Georgia, serif;  /* Fallback to Georgia if font fails to load */
+    --sans: 'Manrope', sans-serif;                  /* Fallback to system sans-serif */
+  }
+
+  /* Enables smooth animated scrolling when clicking nav links */
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;  /* Smoother font rendering on Mac/iOS */
+    overflow-x: hidden;                   /* Prevents horizontal scrollbar */
+  }
+
+  /* ══════════════════════════════════════════
+     LOADING SCREEN
+     Shows "Loading..." while photos.json is being fetched.
+     Covers the entire viewport, then fades out once the
+     site is built. The .done class triggers the fade.
+     ══════════════════════════════════════════ */
+  .site-loading {
+    position: fixed; inset: 0; z-index: 999;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.5s ease;
+  }
+  .site-loading.done { opacity: 0; pointer-events: none; }
+  .site-loading span {
+    font-family: var(--serif); font-size: 18px; color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ══════════════════════════════════════════
+     HEADER
+     Fixed to the top of the viewport so it stays visible
+     while scrolling. Contains the logo and navigation.
+     max-width: 1600px keeps content from stretching
+     too wide on ultrawide monitors.
+     ══════════════════════════════════════════ */
+  header {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;              /* Stays above all content except lightbox */
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1600px; margin: 0 auto;
+    padding: 0 40px; height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: var(--serif); font-size: 22px; font-weight: 400;
+    letter-spacing: 0.02em; color: var(--text); text-decoration: none;
+  }
+  .logo span { font-weight: 300; color: var(--text-muted); }
+
+  /* ── NAV LINKS ──
+     Uppercase, spaced-out links. The ::after pseudo-element
+     creates an underline that animates from 0 to full width
+     on hover and when the link's section is in view (.active). */
+  nav { display: flex; gap: 32px; align-items: center; }
+  nav a {
+    font-family: var(--sans); font-size: 12px; font-weight: 400;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none;
+    transition: color 0.3s ease; position: relative;
+  }
+  nav a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--text); transition: width 0.3s ease;
+  }
+  nav a:hover, nav a.active { color: var(--text); }
+  nav a:hover::after, nav a.active::after { width: 100%; }
+
+  /* ── MOBILE HAMBURGER MENU BUTTON ──
+     Hidden on desktop (display: none). Three <span> bars
+     that animate into an X when the menu is open.
+     Shown via media query at 680px breakpoint. */
+  .menu-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
+  .menu-toggle span { display: block; width: 24px; height: 1.5px; background: var(--text); margin: 6px 0; transition: all 0.3s ease; }
+
+  /* ══════════════════════════════════════════
+     HERO SLIDESHOW
+     Full-viewport section below the header showing one
+     photo at a time. Clicking anywhere advances to the
+     next slide. Each slide is absolutely positioned and
+     fades in/out via opacity transition.
+     ══════════════════════════════════════════ */
+  .hero {
+    margin-top: 72px;                    /* Offset for the fixed header height */
+    height: calc(100vh - 72px);          /* Fill remaining viewport */
+    position: relative; overflow: hidden; cursor: pointer;
+  }
+  .hero-slides { position: absolute; inset: 0; }
+  .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+  .hero-slide.active { opacity: 1; }    /* Only the active slide is visible */
+  .hero-slide img {
+    width: 100%; height: 100%; object-fit: cover;  /* Fills area, crops if needed */
+    -webkit-user-drag: none; user-select: none;     /* Image protection */
+  }
+
+  /* Dark gradient overlay at the bottom of each hero slide
+     so the white text is readable against any photo */
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%);
+  }
+
+  /* Text content positioned at the bottom-left of the hero */
+  .hero-content { position: absolute; bottom: 60px; left: 40px; right: 40px; color: white; z-index: 2; }
+  .hero-tag { font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.7; margin-bottom: 12px; }
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(36px, 5vw, 64px);  /* Responsive: min 36px, scales with viewport, max 64px */
+    font-weight: 300; line-height: 1.1; max-width: 600px;
+  }
+
+  /* Slide counter (e.g. "01 / 03") at bottom-right */
+  .hero-counter { position: absolute; bottom: 60px; right: 40px; color: white; font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em; opacity: 0.6; z-index: 2; }
+
+  /* Thin progress bar at the very bottom showing time until next slide */
+  .hero-progress { position: absolute; bottom: 0; left: 0; height: 2px; background: rgba(255,255,255,0.6); z-index: 3; transition: width 0.1s linear; }
+
+  /* ══════════════════════════════════════════
+     SECTION HEADERS
+     Each photo category (Landscape, Urban, Sports) gets
+     a header with a number, title, and photo count.
+     scroll-margin-top adds offset so the header isn't
+     hidden behind the fixed navbar when you click a nav link.
+     ══════════════════════════════════════════ */
+  .section-header, .about-strip { scroll-margin-top: 90px; }
+  .section-header {
+    max-width: 1600px; margin: 0 auto; padding: 100px 40px 48px;
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .section-number { font-family: var(--serif); font-size: 14px; color: var(--text-muted); margin-right: 20px; }
+  .section-title { font-family: var(--serif); font-size: clamp(28px, 3.5vw, 48px); font-weight: 300; letter-spacing: -0.01em; }
+  .section-subtitle { font-family: var(--sans); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+
+  /* Horizontal divider line between sections */
+  .section-divider { max-width: 1600px; margin: 0 auto; padding: 0 40px; }
+  .section-divider hr { border: none; height: 1px; background: var(--border); }
+
+  /* ══════════════════════════════════════════
+     PHOTO GRIDS
+     Each section uses a CSS grid with a different layout.
+     The data-layout attribute on the grid container determines
+     which set of rules applies. This is set dynamically in JS
+     based on the section "id" from photos.json.
+
+     nth-child(6n+X) formulas create repeating patterns:
+     - 6n+1 = items 1, 7, 13, 19...
+     - 6n+2 = items 2, 8, 14, 20...
+     This means the pattern repeats every 6 photos.
+     ══════════════════════════════════════════ */
+  .gallery-section { max-width: 1600px; margin: 0 auto; padding: 0 40px 120px; }
+  .photo-grid { display: grid; gap: 12px; }
+
+  /* ── SPORTS GRID ──
+     3-column layout. Only the first photo is featured (2 cols, 2 rows).
+     All subsequent photos are equal-sized tiles.
+     Note: this pattern does NOT repeat — only photo 1 is large. */
+  .photo-grid[data-layout="sports"] { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 320px; }
+  .photo-grid[data-layout="sports"] .photo-item:nth-child(1) { grid-column: 1 / 3; grid-row: 1 / 3; }
+
+  /* ── LANDSCAPE GRID ──
+     4-column layout with alternating wide photos.
+     Row 1: wide photo left (cols 1-2), two singles right (cols 3, 4)
+     Row 2: two singles left (cols 1, 2), wide photo right (cols 3-4)
+     This pattern repeats every 6 photos. */
+  .photo-grid[data-layout="landscape"] { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 280px; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+1) { grid-column: 1 / 3; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+2) { grid-column: 3 / 4; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+3) { grid-column: 4 / 5; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+4) { grid-column: 1 / 2; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+5) { grid-column: 2 / 3; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+6) { grid-column: 3 / 5; }
+
+  /* ── URBAN GRID ──
+     12-column layout for fine-grained cinematic widths.
+     Row 1: 6-3-3 split (hero photo gets half the width)
+     Row 2: 3-4-5 split (mirrored weight)
+     grid-auto-rows alternates between 320px and 280px.
+     Pattern repeats every 6 photos. */
+  .photo-grid[data-layout="urban"] { grid-template-columns: repeat(12, 1fr); grid-auto-rows: 320px 280px; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+1) { grid-column: 1 / 7; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+2) { grid-column: 7 / 10; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+3) { grid-column: 10 / 13; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+4) { grid-column: 1 / 4; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+5) { grid-column: 4 / 8; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+6) { grid-column: 8 / 13; }
+
+  /* ── PHOTO ITEMS ──
+     Each photo tile. Images fill the container via object-fit: cover
+     (which crops to fill, like background-size: cover).
+     On hover, the image scales up slightly for a subtle zoom effect.
+     Image protection CSS prevents dragging and selecting. */
+  .photo-item { position: relative; overflow: hidden; cursor: pointer; }
+  .photo-item img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);  /* Smooth ease-out zoom */
+    -webkit-user-drag: none;   /* Prevents drag-to-desktop on Safari/Chrome */
+    user-select: none;         /* Prevents text-selection cursor on image */
+    pointer-events: auto;
+  }
+  .photo-item:hover img { transform: scale(1.04); }
+
+  /* ── HOVER CAPTIONS ──
+     Title and location text that appears when hovering a photo.
+     Hidden by default (opacity: 0), fades in on hover.
+     Uses a gradient overlay so text is readable on any photo. */
+  .photo-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 40px 20px 16px;
+    background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 100%);
+    opacity: 0; transition: opacity 0.4s ease; z-index: 2;
+  }
+  .photo-item:hover .photo-caption { opacity: 1; }
+  .photo-caption-title { font-family: var(--serif); font-size: 16px; color: white; }
+  .photo-caption-detail { font-family: var(--sans); font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+  /* ══════════════════════════════════════════
+     ABOUT SECTION
+     Two-column grid: text on the left, portrait on the right.
+     Stacks vertically on tablet (handled in responsive section).
+     ══════════════════════════════════════════ */
+  .about-strip {
+    max-width: 1600px; margin: 0 auto; padding: 100px 40px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .about-text h2 { font-family: var(--serif); font-size: clamp(28px, 3vw, 42px); font-weight: 300; margin-bottom: 24px; line-height: 1.2; }
+  .about-text p { font-family: var(--sans); font-size: 14px; line-height: 1.8; color: var(--text-muted); max-width: 480px; }
+  .about-text p + p { margin-top: 16px; }  /* Spacing between consecutive paragraphs */
+  .about-text .contact-link {
+    display: inline-block; margin-top: 32px; font-family: var(--sans); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); text-decoration: none;
+    padding-bottom: 4px; border-bottom: 1px solid var(--text); transition: opacity 0.3s ease;
+  }
+  .about-text .contact-link:hover { opacity: 0.6; }
+  .about-image { aspect-ratio: 3/4; overflow: hidden; border-radius: 2px; }
+  .about-image img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; user-select: none; }
+
+  /* ══════════════════════════════════════════
+     FOOTER
+     Simple bar with copyright text and social links.
+     ══════════════════════════════════════════ */
+  footer { border-top: 1px solid var(--border); padding: 40px; }
+  .footer-inner { max-width: 1600px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .footer-left { font-family: var(--sans); font-size: 11px; color: var(--text-muted); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-family: var(--sans); font-size: 11px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted); text-decoration: none; transition: color 0.3s ease;
+  }
+  .footer-links a:hover { color: var(--text); }
+
+  /* ══════════════════════════════════════════
+     LIGHTBOX
+     Full-screen overlay that opens when you click a photo.
+     Shows the image large with title, location, and optional story.
+
+     The caption uses a slide-up animation:
+     - Starts offset 30px down and invisible (opacity: 0)
+     - When .visible is added (after 500ms delay), it slides
+       up into position with a smooth cubic-bezier easing.
+     ══════════════════════════════════════════ */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 200;       /* Above everything including header */
+    background: rgba(0,0,0,0.92);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;               /* Hidden by default */
+    transition: opacity 0.4s ease; cursor: pointer;
+  }
+  .lightbox.open { opacity: 1; pointer-events: auto; }  /* Visible when open */
+  .lightbox img { max-width: 90vw; max-height: 75vh; object-fit: contain; border-radius: 2px; -webkit-user-drag: none; user-select: none; }
+
+  /* X close button in top-right corner */
+  .lightbox-close {
+    position: absolute; top: 28px; right: 32px;
+    background: none; border: none; color: white;
+    font-size: 28px; cursor: pointer; opacity: 0.6; transition: opacity 0.3s ease; font-weight: 300;
+  }
+  .lightbox-close:hover { opacity: 1; }
+
+  /* Caption area below the photo — slides up after opening */
+  .lightbox-caption {
+    text-align: center; color: white; margin-top: 20px;
+    transform: translateY(30px); opacity: 0;         /* Start position: shifted down, invisible */
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.6s ease;
+  }
+  .lightbox-caption.visible { transform: translateY(0); opacity: 1; }  /* Final position: in place */
+  .lightbox-caption-title { font-family: var(--serif); font-size: 18px; }
+  .lightbox-caption-detail { font-family: var(--sans); font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); margin-top: 6px; }
+
+  /* Thin decorative line between location and story text.
+     Only shown when a story exists (controlled via JS). */
+  .lightbox-divider { width: 40px; height: 1px; background: rgba(255,255,255,0.2); margin: 14px auto; display: none; }
+
+  /* Optional story text — italic, muted white.
+     Only shown when the photo has a "story" field in photos.json. */
+  .lightbox-story {
+    font-family: var(--sans); font-size: 13px; color: rgba(255,255,255,0.6);
+    font-style: italic; max-width: 700px; line-height: 1.6; display: none;
+  }
+
+  /* ══════════════════════════════════════════
+     SCROLL REVEAL ANIMATION
+     Elements with class "reveal" start invisible and shifted
+     down 30px. When they scroll into view, JavaScript adds
+     the "visible" class which triggers the fade-in and slide-up.
+     ══════════════════════════════════════════ */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ══════════════════════════════════════════
+     RESPONSIVE BREAKPOINTS
+     Two breakpoints adjust the layout for smaller screens:
+     
+     1024px (tablet): Grids collapse to 2 columns,
+     about section stacks vertically.
+     
+     680px (mobile): Nav hides behind hamburger menu,
+     grids collapse to single column, header shrinks,
+     captions are always visible (no hover on touch devices).
+     ══════════════════════════════════════════ */
+  @media (max-width: 1024px) {
+    /* All grids become 2-column. !important overrides the
+       specific nth-child column rules from the desktop layout. */
+    .photo-grid[data-layout="sports"] { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 260px; }
+    .photo-grid[data-layout="sports"] .photo-item:nth-child(1) { grid-column: 1 / 3; grid-row: 1 / 2; }
+    .photo-grid[data-layout="landscape"] { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 240px; }
+    .photo-grid[data-layout="landscape"] .photo-item { grid-column: auto !important; }
+    .photo-grid[data-layout="urban"] { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 220px; }
+    .photo-grid[data-layout="urban"] .photo-item { grid-column: auto !important; }
+    .about-strip { grid-template-columns: 1fr; gap: 40px; }  /* Stack text and image vertically */
+  }
+
+  @media (max-width: 680px) {
+    .header-inner { padding: 0 20px; height: 60px; }
+    nav { display: none; }          /* Hide desktop nav */
+    .menu-toggle { display: block; } /* Show hamburger button */
+
+    /* Hamburger → X animation when menu is open */
+    .menu-toggle.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .menu-toggle.open span:nth-child(2) { opacity: 0; }
+    .menu-toggle.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* Full-screen mobile nav overlay */
+    .mobile-nav { display: none; position: fixed; top: 60px; left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 99; padding: 40px 20px; }
+    .mobile-nav.open { display: flex; flex-direction: column; gap: 24px; }
+    .mobile-nav a { font-family: var(--serif); font-size: 28px; font-weight: 300; color: var(--text); text-decoration: none; }
+
+    /* Adjust hero for shorter header */
+    .hero { margin-top: 60px; height: calc(100vh - 60px); }
+    .hero-content { bottom: 40px; left: 20px; right: 20px; }
+    .hero-counter { bottom: 40px; right: 20px; }
+
+    /* Tighter padding on mobile */
+    .section-header { padding: 60px 20px 32px; }
+    .gallery-section { padding: 0 20px 80px; }
+    .section-divider { padding: 0 20px; }
+    .about-strip { padding: 60px 20px; }
+    footer { padding: 24px 20px; }
+
+    /* All grids become single column on mobile.
+       grid-template-rows: none clears any explicit row rules.
+       !important overrides all nth-child positioning from desktop. */
+    .photo-grid[data-layout="sports"],
+    .photo-grid[data-layout="landscape"],
+    .photo-grid[data-layout="urban"] { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 240px; }
+    .photo-grid[data-layout="sports"] .photo-item:nth-child(1),
+    .photo-grid[data-layout="urban"] .photo-item { grid-column: auto !important; grid-row: auto !important; }
+
+    /* Captions always visible on mobile since there's no hover on touch */
+    .photo-caption { opacity: 1; }
+    .footer-inner { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  HTML STRUCTURE                                                 ║
+  ║  Most of the HTML is empty shells — the actual content          ║
+  ║  (nav links, photos, text) is injected by JavaScript            ║
+  ║  after it reads photos.json. This is what makes the site        ║
+  ║  data-driven: you edit the JSON, not the HTML.                  ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+
+<!-- Loading screen: visible while photos.json is being fetched -->
+<div class="site-loading" id="loader"><span>Loading&hellip;</span></div>
+
+<!-- Fixed header: logo and navigation links (populated by JS from photos.json) -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo" id="siteLogo"></a>     <!-- JS fills in site name + tagline -->
+    <nav id="mainNav"></nav>                         <!-- JS creates nav links from sections array -->
+    <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- Mobile navigation: full-screen overlay, hidden by default -->
+<div class="mobile-nav" id="mobileNav"></div>
+
+<!-- Hero slideshow: full-viewport image carousel.
+     Clicking anywhere calls nextHeroSlide() to advance.
+     JS creates one .hero-slide per entry in the "hero" array. -->
+<section class="hero" onclick="nextHeroSlide()">
+  <div class="hero-slides" id="heroSlides"></div>   <!-- JS injects slides here -->
+  <div class="hero-content">
+    <div class="hero-tag" id="heroTag"></div>        <!-- e.g. "LANDSCAPE" -->
+    <h1 class="hero-title" id="heroTitle"></h1>      <!-- e.g. "Where Light Meets Land" -->
+  </div>
+  <div class="hero-counter"><span id="heroIndex">01</span> / <span id="heroTotal">03</span></div>
+  <div class="hero-progress" id="heroProgress"></div>
+</section>
+
+<!-- Photo sections: JS injects all category grids here.
+     Each section gets a divider, header, and photo grid
+     based on the "sections" array in photos.json. -->
+<main id="mainContent"></main>
+
+<!-- About section: text + portrait, populated from photos.json "about" object -->
+<div class="section-divider"><hr></div>
+<section class="about-strip reveal" id="about">
+  <div class="about-text" id="aboutText"></div>      <!-- JS fills in heading, paragraphs, CTA -->
+  <div class="about-image" id="aboutImage"></div>    <!-- JS inserts <img> from about.image path -->
+</section>
+
+<!-- Footer: copyright and social links -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left" id="footerLeft"></div>   <!-- JS: "© 2026 Your Name Photography" -->
+    <div class="footer-links" id="footerLinks"></div> <!-- JS: Instagram, Vimeo, Email links -->
+  </div>
+</footer>
+
+<!-- Lightbox: full-screen photo viewer.
+     Clicking outside the image or pressing Escape closes it.
+     The caption slides up 500ms after opening. -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox(event)">&times;</button>
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-caption" id="lightboxCaption">
+    <div class="lightbox-caption-title" id="lightboxTitle"></div>   <!-- Photo title -->
+    <div class="lightbox-caption-detail" id="lightboxDetail"></div> <!-- Location/event -->
+    <div class="lightbox-divider" id="lightboxDivider"></div>       <!-- Thin line (only if story exists) -->
+    <div class="lightbox-story" id="lightboxStory"></div>           <!-- Optional story text -->
+  </div>
+</div>
+
+<!-- 
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  JAVASCRIPT                                                     ║
+  ║  All site logic. Fetches photos.json, builds all HTML content,  ║
+  ║  and manages interactions (slideshow, lightbox, scroll, nav).   ║
+  ║  No frameworks — just vanilla JS.                               ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<script>
+
+// ══════════════════════════════════════════
+//  GLOBAL STATE
+//  These variables persist as long as the page is open.
+// ══════════════════════════════════════════
+
+let DATA = null;              // Holds the parsed contents of photos.json
+let currentSlide = 0;         // Index of the currently visible hero slide
+let heroTimer = 0;            // Milliseconds elapsed on current slide
+const SLIDE_DURATION = 5000;  // How long each hero slide is shown (5 seconds)
+let progressInterval;         // Reference to the setInterval timer so we can clear it
+
+
+// ══════════════════════════════════════════
+//  FETCH photos.json AND BUILD THE SITE
+//  This is the entry point — everything starts here.
+//  fetch() loads photos.json as an HTTP request (which is
+//  why you need a local server, not just double-clicking HTML).
+//  Once loaded, buildSite() generates all the HTML content.
+// ══════════════════════════════════════════
+
+fetch('photos.json')
+  .then(r => r.json())                          // Parse JSON response
+  .then(data => { DATA = data; buildSite(); })  // Store data and build
+  .catch(err => {
+    // If photos.json is missing or malformed, show an error instead of a blank page
+    console.error('Could not load photos.json:', err);
+    document.getElementById('loader').innerHTML =
+      '<span style="color:#c0392b">Error loading photos.json — make sure it exists in the root folder.</span>';
+  });
+
+
+// ══════════════════════════════════════════
+//  buildSite()
+//  The main function that reads DATA (from photos.json)
+//  and injects HTML into all the empty shell elements above.
+//  This is where the "data-driven" magic happens — you edit
+//  photos.json and this function turns it into a website.
+// ══════════════════════════════════════════
+
+function buildSite() {
+  // Destructure the top-level keys from photos.json
+  const { site, hero, about, sections } = DATA;
+
+  // ── HEADER / LOGO ──
+  // Sets the logo text and browser tab title from photos.json "site" object
+  document.getElementById('siteLogo').innerHTML = `${site.name} <span>${site.tagline}</span>`;
+  document.title = `${site.name} ${site.tagline}`;
+
+  // ── NAVIGATION ──
+  // Creates one nav link per section (Landscape, Urban, Sports)
+  // plus About and Contact links. Also builds the mobile nav.
+  const nav = document.getElementById('mainNav');
+  const mobileNav = document.getElementById('mobileNav');
+  sections.forEach(s => {
+    nav.innerHTML += `<a href="#${s.id}">${s.title}</a>`;
+    mobileNav.innerHTML += `<a href="#${s.id}" onclick="closeMobileMenu()">${s.title}</a>`;
+  });
+  nav.innerHTML += `<a href="#about">About</a><a href="#about">Contact</a>`;
+  mobileNav.innerHTML += `<a href="#about" onclick="closeMobileMenu()">About</a>`;
+
+  // ── HERO SLIDESHOW ──
+  // Creates one slide per entry in the "hero" array.
+  // Each slide has an <img>, plus a dark gradient overlay for text readability.
+  const heroEl = document.getElementById('heroSlides');
+  document.getElementById('heroTotal').textContent = String(hero.length).padStart(2, '0');
+  hero.forEach((h, i) => {
+    heroEl.innerHTML += `
+      <div class="hero-slide ${i === 0 ? 'active' : ''}">
+        <img src="${h.image}" alt="${h.tag}">
+        <div class="hero-overlay"></div>
+      </div>`;
+  });
+  updateHeroText();  // Set initial tag and title text
+
+  // ── PHOTO SECTIONS ──
+  // Loops through each section in photos.json and generates:
+  // 1. A divider line
+  // 2. A section header with number, title, and photo count
+  // 3. A photo grid with the appropriate data-layout attribute
+  // 4. Individual photo items with images, captions, and click handlers
+  const main = document.getElementById('mainContent');
+  sections.forEach(section => {
+    const count = section.photos.length;
+    main.innerHTML += `
+      <div class="section-divider"><hr></div>
+      <div class="section-header reveal" id="${section.id}">
+        <div style="display:flex;align-items:baseline;gap:20px;">
+          <span class="section-number">${section.number}</span>
+          <h2 class="section-title">${section.title}</h2>
+        </div>
+        <span class="section-subtitle">${count} Selected Work${count !== 1 ? 's' : ''}</span>
+      </div>
+      <div class="gallery-section">
+        <div class="photo-grid reveal" data-layout="${section.id}">
+          ${section.photos.map(p => {
+            // Escape single quotes in story text so they don't break the onclick attribute
+            const story = p.story ? p.story.replace(/'/g, "\\'") : '';
+            return `
+            <div class="photo-item" onclick="openLightbox('${p.src}','${p.title.replace(/'/g,"\\'")}','${p.detail.replace(/'/g,"\\'")}','${story}')">
+              <img src="${p.src}" alt="${p.title}" loading="lazy">
+              <div class="photo-caption">
+                <div class="photo-caption-title">${p.title}</div>
+                <div class="photo-caption-detail">${p.detail}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  });
+
+  // ── ABOUT SECTION ──
+  // Fills in heading, paragraphs, contact link, and portrait image
+  // from the "about" object in photos.json.
+  const aboutText = document.getElementById('aboutText');
+  aboutText.innerHTML = `<h2>${about.heading}</h2>`;
+  about.paragraphs.forEach(p => { aboutText.innerHTML += `<p>${p}</p>`; });
+  aboutText.innerHTML += `<a href="mailto:${site.email}" class="contact-link">Get in Touch</a>`;
+
+  document.getElementById('aboutImage').innerHTML = `<img src="${about.image}" alt="About">`;
+
+  // ── FOOTER ──
+  // Dynamic copyright year and social links from photos.json
+  document.getElementById('footerLeft').textContent = `© ${new Date().getFullYear()} ${site.name} ${site.tagline}. All rights reserved.`;
+  const links = document.getElementById('footerLinks');
+  if (site.social.instagram) links.innerHTML += `<a href="${site.social.instagram}" target="_blank" rel="noopener">Instagram</a>`;
+  if (site.social.vimeo) links.innerHTML += `<a href="${site.social.vimeo}" target="_blank" rel="noopener">Vimeo</a>`;
+  links.innerHTML += `<a href="mailto:${site.email}">Email</a>`;
+
+  // ── INITIALIZE INTERACTIONS ──
+  // These must be called after the HTML is built, since they
+  // attach observers and listeners to the newly created elements.
+  initReveal();      // Start watching for elements scrolling into view
+  initNavScroll();   // Start highlighting nav links based on scroll position
+  startProgress();   // Start the hero slideshow timer
+
+  // ── REMOVE LOADING SCREEN ──
+  // Fade out the loader, then remove it from the DOM entirely after animation
+  document.getElementById('loader').classList.add('done');
+  setTimeout(() => document.getElementById('loader').remove(), 600);
+}
+
+
+// ══════════════════════════════════════════
+//  HERO SLIDESHOW
+//  Auto-advances every 5 seconds. The progress bar at the
+//  bottom shows elapsed time. Clicking the hero area skips
+//  to the next slide immediately.
+// ══════════════════════════════════════════
+
+// Updates just the text elements (tag and title) for the current slide
+function updateHeroText() {
+  const h = DATA.hero[currentSlide];
+  document.getElementById('heroTag').textContent = h.tag;
+  document.getElementById('heroTitle').innerHTML = h.title;
+  document.getElementById('heroIndex').textContent = String(currentSlide + 1).padStart(2, '0');
+}
+
+// Switches the visible slide and resets the timer
+function updateHero() {
+  document.querySelectorAll('.hero-slide').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.hero-slide')[currentSlide].classList.add('active');
+  updateHeroText();
+  startProgress();
+}
+
+// Runs a timer that updates the progress bar every 30ms.
+// When it reaches SLIDE_DURATION (5000ms), advances to next slide.
+function startProgress() {
+  heroTimer = 0;
+  clearInterval(progressInterval);  // Clear any existing timer
+  const bar = document.getElementById('heroProgress');
+  progressInterval = setInterval(() => {
+    heroTimer += 30;
+    bar.style.width = (heroTimer / SLIDE_DURATION * 100) + '%';
+    if (heroTimer >= SLIDE_DURATION) {
+      currentSlide = (currentSlide + 1) % DATA.hero.length;  // Loop back to 0
+      updateHero();
+    }
+  }, 30);
+}
+
+// Called when user clicks the hero — skips to next slide immediately
+function nextHeroSlide() {
+  currentSlide = (currentSlide + 1) % DATA.hero.length;
+  updateHero();
+}
+
+
+// ══════════════════════════════════════════
+//  SCROLL REVEAL
+//  Uses IntersectionObserver (a browser API) to detect when
+//  elements with class "reveal" scroll into the viewport.
+//  When 10% of the element is visible, adds the "visible" class
+//  which triggers the CSS fade-in + slide-up animation.
+// ══════════════════════════════════════════
+
+function initReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });  // Trigger when 10% visible
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+}
+
+
+// ══════════════════════════════════════════
+//  NAV SCROLL HIGHLIGHT
+//  As you scroll down the page, this checks which section
+//  is currently near the top of the viewport and adds the
+//  "active" class to the corresponding nav link (which
+//  shows the underline and changes color to dark).
+// ══════════════════════════════════════════
+
+function initNavScroll() {
+  const navLinks = document.querySelectorAll('nav a');
+  const sectionIds = DATA.sections.map(s => s.id).concat(['about']);
+  window.addEventListener('scroll', () => {
+    let current = '';
+    // Find the last section whose top edge is above 200px from viewport top
+    sectionIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < 200) current = id;
+    });
+    // Update active states
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+}
+
+
+// ══════════════════════════════════════════
+//  LIGHTBOX (Full-screen photo viewer)
+//  Opens when clicking any photo in the grid.
+//  Shows the image large, then after 500ms the caption
+//  slides up with title, location, and optional story.
+// ══════════════════════════════════════════
+
+let lightboxTimeout = null;  // Reference to the delayed animation timer
+
+function openLightbox(src, title, detail, story) {
+  // Set the image source (browser starts loading it)
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxTitle').textContent = title;
+  document.getElementById('lightboxDetail').textContent = detail;
+
+  const caption = document.getElementById('lightboxCaption');
+  const divider = document.getElementById('lightboxDivider');
+  const storyEl = document.getElementById('lightboxStory');
+
+  // Reset caption to hidden state (in case reopening quickly)
+  caption.classList.remove('visible');
+
+  // Show story elements only if this photo has a story in photos.json
+  if (story) {
+    storyEl.textContent = story;
+    storyEl.style.display = 'block';
+    divider.style.display = 'block';
+  } else {
+    storyEl.style.display = 'none';
+    divider.style.display = 'none';
+  }
+
+  // Show the lightbox overlay
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';  // Prevent page scrolling behind lightbox
+
+  // After 500ms, trigger the caption slide-up animation
+  clearTimeout(lightboxTimeout);
+  lightboxTimeout = setTimeout(() => {
+    caption.classList.add('visible');
+  }, 500);
+}
+
+function closeLightbox(e) {
+  // Don't close if clicking directly on the image (only close on background/X click)
+  if (e.target.id === 'lightboxImg') return;
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightboxCaption').classList.remove('visible');
+  clearTimeout(lightboxTimeout);
+  document.body.style.overflow = '';  // Re-enable page scrolling
+}
+
+// Also close lightbox with Escape key
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(e); });
+
+
+// ══════════════════════════════════════════
+//  MOBILE MENU
+//  Toggles the full-screen mobile navigation overlay.
+//  Also animates the hamburger icon into an X.
+// ══════════════════════════════════════════
+
+function toggleMobileMenu() {
+  document.getElementById('mobileNav').classList.toggle('open');
+  document.querySelector('.menu-toggle').classList.toggle('open');
+}
+function closeMobileMenu() {
+  document.getElementById('mobileNav').classList.remove('open');
+  document.querySelector('.menu-toggle').classList.remove('open');
+}
+
+
+// ══════════════════════════════════════════
+//  IMAGE PROTECTION
+//  Prevents casual image theft. These event listeners
+//  run on the entire document so they automatically
+//  cover any images added dynamically from photos.json.
+//
+//  Note: This is not foolproof — screenshots and browser
+//  dev tools can still access images. But it stops the
+//  most common methods (right-click save, drag to desktop).
+// ══════════════════════════════════════════
+
+// Block the right-click context menu on images
+// (which normally shows "Save Image As...")
+document.addEventListener('contextmenu', function(e) {
+  if (e.target.tagName === 'IMG') {
+    e.preventDefault();
+  }
+});
+
+// Block dragging images to desktop or other apps
+document.addEventListener('dragstart', function(e) {
+  if (e.target.tagName === 'IMG') {
+    e.preventDefault();
+  }
+});
+
+</script>
+</body>
+</html>

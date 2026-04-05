@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photography Portfolio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Manrope:wght@300;400;500&display=swap');
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f7f6f3;
+    --text: #1a1a1a;
+    --text-muted: #8a8a8a;
+    --border: #e0ddd8;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Manrope', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ── LOADING STATE ── */
+  .site-loading {
+    position: fixed; inset: 0; z-index: 999;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.5s ease;
+  }
+  .site-loading.done { opacity: 0; pointer-events: none; }
+  .site-loading span {
+    font-family: var(--serif); font-size: 18px; color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100; background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1600px; margin: 0 auto;
+    padding: 0 40px; height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: var(--serif); font-size: 22px; font-weight: 400;
+    letter-spacing: 0.02em; color: var(--text); text-decoration: none;
+  }
+  .logo span { font-weight: 300; color: var(--text-muted); }
+
+  nav { display: flex; gap: 32px; align-items: center; }
+  nav a {
+    font-family: var(--sans); font-size: 12px; font-weight: 400;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none;
+    transition: color 0.3s ease; position: relative;
+  }
+  nav a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--text); transition: width 0.3s ease;
+  }
+  nav a:hover, nav a.active { color: var(--text); }
+  nav a:hover::after, nav a.active::after { width: 100%; }
+
+  .menu-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
+  .menu-toggle span { display: block; width: 24px; height: 1.5px; background: var(--text); margin: 6px 0; transition: all 0.3s ease; }
+
+  /* ── HERO ── */
+  .hero {
+    margin-top: 72px; height: calc(100vh - 72px);
+    position: relative; overflow: hidden; cursor: pointer;
+  }
+  .hero-slides { position: absolute; inset: 0; }
+  .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+  .hero-slide.active { opacity: 1; }
+  .hero-slide img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%);
+  }
+  .hero-content { position: absolute; bottom: 60px; left: 40px; right: 40px; color: white; z-index: 2; }
+  .hero-tag { font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.7; margin-bottom: 12px; }
+  .hero-title { font-family: var(--serif); font-size: clamp(36px, 5vw, 64px); font-weight: 300; line-height: 1.1; max-width: 600px; }
+  .hero-counter { position: absolute; bottom: 60px; right: 40px; color: white; font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em; opacity: 0.6; z-index: 2; }
+  .hero-progress { position: absolute; bottom: 0; left: 0; height: 2px; background: rgba(255,255,255,0.6); z-index: 3; transition: width 0.1s linear; }
+
+  /* ── SECTIONS ── */
+  .section-header, .about-strip { scroll-margin-top: 90px; }
+  .section-header {
+    max-width: 1600px; margin: 0 auto; padding: 100px 40px 48px;
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .section-number { font-family: var(--serif); font-size: 14px; color: var(--text-muted); margin-right: 20px; }
+  .section-title { font-family: var(--serif); font-size: clamp(28px, 3.5vw, 48px); font-weight: 300; letter-spacing: -0.01em; }
+  .section-subtitle { font-family: var(--sans); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+  .section-divider { max-width: 1600px; margin: 0 auto; padding: 0 40px; }
+  .section-divider hr { border: none; height: 1px; background: var(--border); }
+
+  /* ── PHOTO GRID ── */
+  .gallery-section { max-width: 1600px; margin: 0 auto; padding: 0 40px 120px; }
+  .photo-grid { display: grid; gap: 12px; }
+
+  /* Sports: first item large, then 3-column grid repeats */
+  .photo-grid[data-layout="sports"] { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 320px; }
+  .photo-grid[data-layout="sports"] .photo-item:nth-child(1) { grid-column: 1 / 3; grid-row: 1 / 3; }
+
+  /* Landscape: wide photo alternates left/right every row */
+  .photo-grid[data-layout="landscape"] { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 280px; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+1) { grid-column: 1 / 3; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+2) { grid-column: 3 / 4; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+3) { grid-column: 4 / 5; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+4) { grid-column: 1 / 2; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+5) { grid-column: 2 / 3; }
+  .photo-grid[data-layout="landscape"] .photo-item:nth-child(6n+6) { grid-column: 3 / 5; }
+
+  /* Urban: repeating 6-3-3 / 3-4-5 pattern */
+  .photo-grid[data-layout="urban"] { grid-template-columns: repeat(12, 1fr); grid-auto-rows: 320px 280px; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+1) { grid-column: 1 / 7; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+2) { grid-column: 7 / 10; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+3) { grid-column: 10 / 13; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+4) { grid-column: 1 / 4; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+5) { grid-column: 4 / 8; }
+  .photo-grid[data-layout="urban"] .photo-item:nth-child(6n+6) { grid-column: 8 / 13; }
+
+  .photo-item { position: relative; overflow: hidden; cursor: pointer; }
+  .photo-item img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    -webkit-user-drag: none;
+    user-select: none;
+    pointer-events: auto;
+  }
+  .photo-item:hover img { transform: scale(1.04); }
+
+  .photo-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 40px 20px 16px;
+    background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 100%);
+    opacity: 0; transition: opacity 0.4s ease; z-index: 2;
+  }
+  .photo-item:hover .photo-caption { opacity: 1; }
+  .photo-caption-title { font-family: var(--serif); font-size: 16px; color: white; }
+  .photo-caption-detail { font-family: var(--sans); font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+  /* ── ABOUT ── */
+  .about-strip {
+    max-width: 1600px; margin: 0 auto; padding: 100px 40px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .about-text h2 { font-family: var(--serif); font-size: clamp(28px, 3vw, 42px); font-weight: 300; margin-bottom: 24px; line-height: 1.2; }
+  .about-text p { font-family: var(--sans); font-size: 14px; line-height: 1.8; color: var(--text-muted); max-width: 480px; }
+  .about-text p + p { margin-top: 16px; }
+  .about-text .contact-link {
+    display: inline-block; margin-top: 32px; font-family: var(--sans); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); text-decoration: none;
+    padding-bottom: 4px; border-bottom: 1px solid var(--text); transition: opacity 0.3s ease;
+  }
+  .about-text .contact-link:hover { opacity: 0.6; }
+  .about-image { aspect-ratio: 3/4; overflow: hidden; border-radius: 2px; }
+  .about-image img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; user-select: none; }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid var(--border); padding: 40px; }
+  .footer-inner { max-width: 1600px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .footer-left { font-family: var(--sans); font-size: 11px; color: var(--text-muted); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-family: var(--sans); font-size: 11px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted); text-decoration: none; transition: color 0.3s ease;
+  }
+  .footer-links a:hover { color: var(--text); }
+
+  /* ── LIGHTBOX ── */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.92);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.4s ease; cursor: pointer;
+  }
+  .lightbox.open { opacity: 1; pointer-events: auto; }
+  .lightbox img { max-width: 90vw; max-height: 75vh; object-fit: contain; border-radius: 2px; -webkit-user-drag: none; user-select: none; }
+  .lightbox-close {
+    position: absolute; top: 28px; right: 32px;
+    background: none; border: none; color: white;
+    font-size: 28px; cursor: pointer; opacity: 0.6; transition: opacity 0.3s ease; font-weight: 300;
+  }
+  .lightbox-close:hover { opacity: 1; }
+  .lightbox-caption {
+    text-align: center; color: white; margin-top: 20px;
+    transform: translateY(30px); opacity: 0;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.6s ease;
+  }
+  .lightbox-caption.visible { transform: translateY(0); opacity: 1; }
+  .lightbox-caption-title { font-family: var(--serif); font-size: 18px; }
+  .lightbox-caption-detail { font-family: var(--sans); font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); margin-top: 6px; }
+  .lightbox-divider { width: 40px; height: 1px; background: rgba(255,255,255,0.2); margin: 14px auto; display: none; }
+  .lightbox-story {
+    font-family: var(--sans); font-size: 13px; color: rgba(255,255,255,0.6);
+    font-style: italic; max-width: 700px; line-height: 1.6; display: none;
+  }
+
+  /* ── REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .photo-grid[data-layout="sports"] { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 260px; }
+    .photo-grid[data-layout="sports"] .photo-item:nth-child(1) { grid-column: 1 / 3; grid-row: 1 / 2; }
+    .photo-grid[data-layout="landscape"] { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 240px; }
+    .photo-grid[data-layout="landscape"] .photo-item { grid-column: auto !important; }
+    .photo-grid[data-layout="urban"] { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 220px; }
+    .photo-grid[data-layout="urban"] .photo-item { grid-column: auto !important; }
+    .about-strip { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  @media (max-width: 680px) {
+    .header-inner { padding: 0 20px; height: 60px; }
+    nav { display: none; }
+    .menu-toggle { display: block; }
+    .menu-toggle.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .menu-toggle.open span:nth-child(2) { opacity: 0; }
+    .menu-toggle.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+    .mobile-nav { display: none; position: fixed; top: 60px; left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 99; padding: 40px 20px; }
+    .mobile-nav.open { display: flex; flex-direction: column; gap: 24px; }
+    .mobile-nav a { font-family: var(--serif); font-size: 28px; font-weight: 300; color: var(--text); text-decoration: none; }
+    .hero { margin-top: 60px; height: calc(100vh - 60px); }
+    .hero-content { bottom: 40px; left: 20px; right: 20px; }
+    .hero-counter { bottom: 40px; right: 20px; }
+    .section-header { padding: 60px 20px 32px; }
+    .gallery-section { padding: 0 20px 80px; }
+    .section-divider { padding: 0 20px; }
+    .about-strip { padding: 60px 20px; }
+    footer { padding: 24px 20px; }
+    .photo-grid[data-layout="sports"],
+    .photo-grid[data-layout="landscape"],
+    .photo-grid[data-layout="urban"] { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 240px; }
+    .photo-grid[data-layout="sports"] .photo-item:nth-child(1),
+    .photo-grid[data-layout="urban"] .photo-item { grid-column: auto !important; grid-row: auto !important; }
+    .photo-caption { opacity: 1; }
+    .footer-inner { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading screen -->
+<div class="site-loading" id="loader"><span>Loading&hellip;</span></div>
+
+<!-- Header (populated by JS) -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo" id="siteLogo"></a>
+    <nav id="mainNav"></nav>
+    <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<div class="mobile-nav" id="mobileNav"></div>
+
+<!-- Hero -->
+<section class="hero" onclick="nextHeroSlide()">
+  <div class="hero-slides" id="heroSlides"></div>
+  <div class="hero-content">
+    <div class="hero-tag" id="heroTag"></div>
+    <h1 class="hero-title" id="heroTitle"></h1>
+  </div>
+  <div class="hero-counter"><span id="heroIndex">01</span> / <span id="heroTotal">03</span></div>
+  <div class="hero-progress" id="heroProgress"></div>
+</section>
+
+<!-- Sections injected here -->
+<main id="mainContent"></main>
+
+<!-- About -->
+<div class="section-divider"><hr></div>
+<section class="about-strip reveal" id="about">
+  <div class="about-text" id="aboutText"></div>
+  <div class="about-image" id="aboutImage"></div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left" id="footerLeft"></div>
+    <div class="footer-links" id="footerLinks"></div>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox(event)">&times;</button>
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-caption" id="lightboxCaption">
+    <div class="lightbox-caption-title" id="lightboxTitle"></div>
+    <div class="lightbox-caption-detail" id="lightboxDetail"></div>
+    <div class="lightbox-divider" id="lightboxDivider"></div>
+    <div class="lightbox-story" id="lightboxStory"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  Everything below reads from photos.json
+// ══════════════════════════════════════════
+
+let DATA = null;
+let currentSlide = 0;
+let heroTimer = 0;
+const SLIDE_DURATION = 5000;
+let progressInterval;
+
+// ── FETCH & BUILD ──
+fetch('photos.json')
+  .then(r => r.json())
+  .then(data => { DATA = data; buildSite(); })
+  .catch(err => {
+    console.error('Could not load photos.json:', err);
+    document.getElementById('loader').innerHTML =
+      '<span style="color:#c0392b">Error loading photos.json — make sure it exists in the root folder.</span>';
+  });
+
+function buildSite() {
+  const { site, hero, about, sections } = DATA;
+
+  // ── Header / Logo ──
+  document.getElementById('siteLogo').innerHTML = `${site.name} <span>${site.tagline}</span>`;
+  document.title = `${site.name} ${site.tagline}`;
+
+  // ── Nav ──
+  const nav = document.getElementById('mainNav');
+  const mobileNav = document.getElementById('mobileNav');
+  sections.forEach(s => {
+    nav.innerHTML += `<a href="#${s.id}">${s.title}</a>`;
+    mobileNav.innerHTML += `<a href="#${s.id}" onclick="closeMobileMenu()">${s.title}</a>`;
+  });
+  nav.innerHTML += `<a href="#about">About</a><a href="#about">Contact</a>`;
+  mobileNav.innerHTML += `<a href="#about" onclick="closeMobileMenu()">About</a>`;
+
+  // ── Hero ──
+  const heroEl = document.getElementById('heroSlides');
+  document.getElementById('heroTotal').textContent = String(hero.length).padStart(2, '0');
+  hero.forEach((h, i) => {
+    heroEl.innerHTML += `
+      <div class="hero-slide ${i === 0 ? 'active' : ''}">
+        <img src="${h.image}" alt="${h.tag}">
+        <div class="hero-overlay"></div>
+      </div>`;
+  });
+  updateHeroText();
+
+  // ── Sections ──
+  const main = document.getElementById('mainContent');
+  sections.forEach(section => {
+    const count = section.photos.length;
+    main.innerHTML += `
+      <div class="section-divider"><hr></div>
+      <div class="section-header reveal" id="${section.id}">
+        <div style="display:flex;align-items:baseline;gap:20px;">
+          <span class="section-number">${section.number}</span>
+          <h2 class="section-title">${section.title}</h2>
+        </div>
+        <span class="section-subtitle">${count} Selected Work${count !== 1 ? 's' : ''}</span>
+      </div>
+      <div class="gallery-section">
+        <div class="photo-grid reveal" data-layout="${section.id}">
+          ${section.photos.map(p => {
+            const story = p.story ? p.story.replace(/'/g, "\\'") : '';
+            return `
+            <div class="photo-item" onclick="openLightbox('${p.src}','${p.title.replace(/'/g,"\\'")}','${p.detail.replace(/'/g,"\\'")}','${story}')">
+              <img src="${p.src}" alt="${p.title}" loading="lazy">
+              <div class="photo-caption">
+                <div class="photo-caption-title">${p.title}</div>
+                <div class="photo-caption-detail">${p.detail}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  });
+
+  // ── About ──
+  const aboutText = document.getElementById('aboutText');
+  aboutText.innerHTML = `<h2>${about.heading}</h2>`;
+  about.paragraphs.forEach(p => { aboutText.innerHTML += `<p>${p}</p>`; });
+  aboutText.innerHTML += `<a href="mailto:${site.email}" class="contact-link">Get in Touch</a>`;
+
+  document.getElementById('aboutImage').innerHTML = `<img src="${about.image}" alt="About">`;
+
+  // ── Footer ──
+  document.getElementById('footerLeft').textContent = `© ${new Date().getFullYear()} ${site.name} ${site.tagline}. All rights reserved.`;
+  const links = document.getElementById('footerLinks');
+  if (site.social.instagram) links.innerHTML += `<a href="${site.social.instagram}" target="_blank" rel="noopener">Instagram</a>`;
+  if (site.social.vimeo) links.innerHTML += `<a href="${site.social.vimeo}" target="_blank" rel="noopener">Vimeo</a>`;
+  links.innerHTML += `<a href="mailto:${site.email}">Email</a>`;
+
+  // ── Init interactions ──
+  initReveal();
+  initNavScroll();
+  startProgress();
+
+  // Remove loader
+  document.getElementById('loader').classList.add('done');
+  setTimeout(() => document.getElementById('loader').remove(), 600);
+}
+
+// ── HERO SLIDESHOW ──
+function updateHeroText() {
+  const h = DATA.hero[currentSlide];
+  document.getElementById('heroTag').textContent = h.tag;
+  document.getElementById('heroTitle').innerHTML = h.title;
+  document.getElementById('heroIndex').textContent = String(currentSlide + 1).padStart(2, '0');
+}
+
+function updateHero() {
+  document.querySelectorAll('.hero-slide').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.hero-slide')[currentSlide].classList.add('active');
+  updateHeroText();
+  startProgress();
+}
+
+function startProgress() {
+  heroTimer = 0;
+  clearInterval(progressInterval);
+  const bar = document.getElementById('heroProgress');
+  progressInterval = setInterval(() => {
+    heroTimer += 30;
+    bar.style.width = (heroTimer / SLIDE_DURATION * 100) + '%';
+    if (heroTimer >= SLIDE_DURATION) {
+      currentSlide = (currentSlide + 1) % DATA.hero.length;
+      updateHero();
+    }
+  }, 30);
+}
+
+function nextHeroSlide() {
+  currentSlide = (currentSlide + 1) % DATA.hero.length;
+  updateHero();
+}
+
+// ── SCROLL REVEAL ──
+function initReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+}
+
+// ── NAV HIGHLIGHT ──
+function initNavScroll() {
+  const navLinks = document.querySelectorAll('nav a');
+  const sectionIds = DATA.sections.map(s => s.id).concat(['about']);
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sectionIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < 200) current = id;
+    });
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+}
+
+// ── LIGHTBOX ──
+let lightboxTimeout = null;
+
+function openLightbox(src, title, detail, story) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxTitle').textContent = title;
+  document.getElementById('lightboxDetail').textContent = detail;
+
+  const caption = document.getElementById('lightboxCaption');
+  const divider = document.getElementById('lightboxDivider');
+  const storyEl = document.getElementById('lightboxStory');
+
+  // Reset animation state
+  caption.classList.remove('visible');
+
+  // Show/hide story elements
+  if (story) {
+    storyEl.textContent = story;
+    storyEl.style.display = 'block';
+    divider.style.display = 'block';
+  } else {
+    storyEl.style.display = 'none';
+    divider.style.display = 'none';
+  }
+
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  // Trigger slide-up after a short delay
+  clearTimeout(lightboxTimeout);
+  lightboxTimeout = setTimeout(() => {
+    caption.classList.add('visible');
+  }, 500);
+}
+
+function closeLightbox(e) {
+  if (e.target.id === 'lightboxImg') return;
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightboxCaption').classList.remove('visible');
+  clearTimeout(lightboxTimeout);
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(e); });
+
+// ── MOBILE MENU ──
+function toggleMobileMenu() {
+  document.getElementById('mobileNav').classList.toggle('open');
+  document.querySelector('.menu-toggle').classList.toggle('open');
+}
+function closeMobileMenu() {
+  document.getElementById('mobileNav').classList.remove('open');
+  document.querySelector('.menu-toggle').classList.remove('open');
+}
+
+// ── IMAGE PROTECTION ──
+// Disable right-click context menu on all images
+document.addEventListener('contextmenu', function(e) {
+  if (e.target.tagName === 'IMG') {
+    e.preventDefault();
+  }
+});
+
+// Disable drag-and-drop saving on all images
+document.addEventListener('dragstart', function(e) {
+  if (e.target.tagName === 'IMG') {
+    e.preventDefault();
+  }
+});
+</script>
+</body>
+</html>

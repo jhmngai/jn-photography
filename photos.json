@@ -1,0 +1,104 @@
+{
+  "site": {
+    "name": "James Ngai",
+    "tagline": "Photography",
+    "email": "ngai.james@gmail.com",
+    "social": {
+      "instagram": "https://instagram.com/ngai_jimmy"
+    }
+  },
+
+  "hero": [
+    {
+      "image": "images/landscape/rainier-from-summit-lake.jpg",
+      "tag": "Landscape",
+      "title": "Summits and Seas"
+    },
+    {
+      "image": "images/urban/seattle-lights-warm.jpg",
+      "tag": "Urban and Cityscape",
+      "title": "Steel and Concrete"
+    },
+    {
+      "image": "images/sports/EX7A1549.jpg",
+      "tag": "Sports Action",
+      "title": "[Placeholder Text]"
+    }
+  ],
+
+  "about": {
+    "image": "images/about/portrait.jpg",
+    "heading": "Storytelling through photography",
+    "paragraphs": [
+      "[Placeholder Text]",
+      "[Placeholder Text]"
+    ]
+  },
+
+  "sections": [
+    {
+      "id": "landscape",
+      "number": "01",
+      "title": "Landscape",
+      "photos": [
+        { "src": "images/landscape/arch-angel-falls.jpg",         "title": "Arch Angel Falls",              "detail": "Zion National Park"},
+        { "src": "images/landscape/the-mount.jpg",                "title": "Timpanogos",                    "detail": "Provo, Utah"},
+        { "src": "images/landscape/thursday-night-lights.jpg",    "title": "Thursday Night Lights",         "detail": "Mount Rainer National Park" },
+        { "src": "images/landscape/pipestone-pass.jpg",           "title": "Pipestone, Finally",            "detail": "Banff National Park",          "story": "Crossing Pipestone Pass proves that the best and worst outdoor experiences are often one and the same. Unable to find the trail, even with map and compass, we bushwhacked through dense brush and swampy bog for almost the entirety of a day only to be greated by this spectacle in the early evening." },
+        { "src": "images/landscape/molten.jpg",                   "title": "Molten",                        "detail": "Page, Arizona" },
+        { "src": "images/landscape/dead-horse-point.jpg",         "title": "Dead Horse Point",              "detail": "Canyonlands National Park" },
+        { "src": "images/landscape/emmons.jpg",                   "title": "Emmons",                        "detail": "Mount Rainer National Park" },
+        { "src": "images/landscape/monarch-and-shroud.jpg",       "title": "Above the Veil",                "detail": "Banff National Park",          "story": "A college friend and I made the short but steep climb, undeterred by the heavy, autumn fog. At the top of the pass, we found ourselves in an inversion. I think about this experience a lot when navigating the parts of my life where clarity isn't a luxury I enjoy. Sometimes, you just have to forge on ahead hopeful that there's a purpose in the struggle and that your efforts will be rewarded." },
+        { "src": "images/landscape/mesa-arch.jpg",                "title": "Mesa Arch",                     "detail": "Canyonlands National Park" },
+        { "src": "images/landscape/rainier-from-summit-lake.jpg", "title": "The Lonely Mountain",           "detail": "Mount Rainier National Park"},
+        { "src": "images/landscape/flight-and-the-fury-crop.jpg", "title": "Flight and the Fury",           "detail": "Maui Northshore" },
+        { "src": "images/landscape/house-of-the-sun.jpg",         "title": "House of the Sun",              "detail": "Haleakala National Park" },
+        { "src": "images/landscape/kubota-red.jpg",               "title": "Kubota Red",                    "detail": "Seattle, Washington" },
+        { "src": "images/landscape/reflection-lake.jpg",          "title": "Morning Reflections",           "detail": "Mount Rainer National Park" },
+        { "src": "images/landscape/lone-juniper.jpg",             "title": "One",                           "detail": "Arches National Park" },
+        { "src": "images/landscape/summit-lake.jpg",              "title": "Evening Reflections",           "detail": "Mount Baker-Snoqualmie National Forest, Washington" },
+        { "src": "images/landscape/red-rock-red-sky.jpg",         "title": "Red Rock, Red Sky",             "detail": "Page, Arizona" },
+        { "src": "images/landscape/nisqually-blue.jpg",           "title": "Nisqually",                     "detail": "Mount Rainier National Park" },
+        { "src": "images/landscape/fissure.jpg",                  "title": "Fissure",                       "detail": "Page, Arizona" },
+        { "src": "images/landscape/mars.jpg",                     "title": "Red Planet",                    "detail": "Haleakala National Park" },        
+        { "src": "images/landscape/earth-and-water.jpg",          "title": "Earth and Water",               "detail": "Maui Northshore" },
+        { "src": "images/landscape/abraham-lake-stacked.jpg",     "title": "Abraham Lake",                  "detail": "Kootney Plains, Alberta" },
+        { "src": "images/landscape/unchanging.jpg",               "title": "Untitled",                      "detail": "Banff National Park" },        
+        { "src": "images/landscape/east-canyons.jpg",             "title": "East Canyons",                  "detail": "Wasatch Range, Utah" }
+      ]
+    },
+    {
+      "id": "urban",
+      "number": "02",
+      "title": "Urban and Cityscape",
+      "photos": [
+        { "src": "images/urban/alive-by-night.jpg",       "title": "Alive by Night",          "detail": "Hong Kong",           "story": "There's a vibrancy to Hong Kong at night that I cannot fully put in words. By day it swells with its commuting humanity, a strange mixture of polish overtop of its gritty foundation. By night it turns spectacle, coming to life in wild ways when the sun yields to the neon lights." },
+        { "src": "images/urban/fifth-street.jpg",         "title": "Manhatten by Night",      "detail": "New York City" },
+        { "src": "images/urban/the-peak-the-pearl.jpg",   "title": "Modern Pearl",            "detail": "Hong Kong" },
+        { "src": "images/urban/brooklyn-side.jpg",        "title": "The Brooklyn Side",       "detail": "New York City" },
+        { "src": "images/urban/rush.jpg",                 "title": "Rush",                    "detail": "Hong Kong" },
+        { "src": "images/urban/urban-density.jpg",        "title": "Urban Density",           "detail": "Hong Kong" },
+        { "src": "images/urban/pulse.jpg",                "title": "Pulse",                   "detail": "Hong Kong" },
+        { "src": "images/urban/central-plaza.jpg",        "title": "Central Plaza",           "detail": "Hong Kong" },
+        { "src": "images/urban/flat-iron.jpg",            "title": "The Flat Iron",           "detail": "New York City" },
+        { "src": "images/urban/bankers-hall.jpg",         "title": "Bankers Hall",            "detail": "Calgary",              "story": "Bankers Hall fascinated me when I was a child, a unique architectural landmark in Calgary's core. It was a solitary bluish tower, only seeing the completion of its golden twin when I was already a teenager. In some ways it represents the boom and bust cycle of Calgary's economy. The good times yield to the bad, and vice versa. The fruition of plans made in good times delayed by a not always unexpected downturn."},
+        { "src": "images/urban/uw-quad.jpg",              "title": "Spring Renewal",          "detail": "Seattle" },
+        { "src": "images/urban/peace-bridge.jpg",         "title": "The Peace Bridge",        "detail": "Calgary" }
+      ]
+    },
+    {
+      "id": "sports",
+      "number": "03",
+      "title": "Sports Action",
+      "photos": [
+        { "src": "images/sports/EX7A0155.jpg",        "title": "Breakout",                    "detail": "Seattle Jr Mets 12UA2 2025-26" },
+        { "src": "images/sports/EX7A0343.jpg",        "title": "Finding Lanes",               "detail": "Seattle Jr Mets 12UA2 2025-26" },
+        { "src": "images/sports/EX7A2450.jpg",        "title": "Game Planning",               "detail": "Seattle Jr Mets 12UA2 2025-26" },
+        { "src": "images/sports/IMG_6899.jpg",        "title": "Challenges",                  "detail": "Seattle United Shoreline Regional U9 2024-25" },
+        { "src": "images/sports/IMG_6933.jpg",        "title": "Winning Balls",               "detail": "Seattle United Shoreline Regional U9 2024-25" },
+        { "src": "images/sports/EX7A1549.jpg",        "title": "Foot Race",                   "detail": "Seattle United Shoreline Regional U10 2025-26" },
+        { "src": "images/sports/EX7A1581.jpg",        "title": "The Dance",                   "detail": "Seattle United Shoreline Regional U10 2025-26" }
+      ]
+    }
+  ]
+}
